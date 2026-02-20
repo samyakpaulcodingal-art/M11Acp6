@@ -1,0 +1,319 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+
+"""
+Project: AllSubString
+Description: Find all substrings of a string using bitwise operations
+Author: Assistant
+Date: 2025
+"""
+
+def find_all_substrings_bitwise(s):
+    """
+    Find all substrings using bitwise approach
+    
+    How it works:
+    1. For each starting index i
+    2. For each length l from 1 to (n-i)
+    3. Use bitwise operations to extract substring
+    
+    Args:
+        s (str): Input string
+    
+    Returns:
+        list: All substrings
+    """
+    n = len(s)
+    substrings = []
+    
+    print(f"\n📌 String: '{s}' (length = {n})")
+    print("=" * 50)
+    
+    # Using bitwise approach
+    for i in range(n):  # Starting index
+        for j in range(i, n):  # Ending index
+            # Extract substring from i to j
+            # We're using slicing, but in bitwise spirit we're thinking in terms of masks
+            substring = s[i:j+1]
+            substrings.append(substring)
+            
+            # Show bitwise-like representation
+            mask = 0
+            for k in range(n):
+                if i <= k <= j:
+                    mask |= (1 << (n-1-k))
+            
+            print(f"   Substring [{i}:{j+1}] = '{substring}' | Bit mask: {format(mask, f'0{n}b')}")
+    
+    return substrings
+
+
+def find_substrings_bitmask_method(s):
+    """
+    Find substrings using actual bitmasking technique
+    
+    This is more "bitwise" in spirit - we use bitmasks to represent which
+    characters to include in each substring
+    """
+    n = len(s)
+    substrings = []
+    
+    print(f"\n🔍 BITMASK METHOD for '{s}':")
+    print("-" * 60)
+    print("Each bit represents whether to include a character")
+    print("Starting from a position and going continuously")
+    print("-" * 60)
+    
+    for i in range(n):  # Starting position
+        mask = 0
+        for j in range(i, n):  # End position
+            # Set the bit for current position
+            mask |= (1 << (n-1-j))
+            
+            # Extract substring using the mask (conceptually)
+            # In real bitmask substring extraction, we'd use the mask to pick chars
+            substring = s[i:j+1]
+            substrings.append(substring)
+            
+            # Show mask
+            binary_mask = format(mask, f'0{n}b')
+            print(f"   Start={i}, End={j}: '{substring}' | Mask={binary_mask} | "
+                  f"Mask value={mask}")
+    
+    return substrings
+
+
+def find_all_substrings_power_set(s):
+    """
+    Using power set concept (though for substrings we need contiguous)
+    This demonstrates the bitwise thinking
+    """
+    n = len(s)
+    substrings = []
+    
+    print(f"\n⚙️  POWER SET APPROACH (Bitwise):")
+    print(f"   String: '{s}'")
+    print(f"   Total possible substrings: {n*(n+1)//2}")
+    print("-" * 50)
+    
+    # Total number of substrings = n*(n+1)/2
+    # We'll generate them using start and end indices
+    count = 0
+    
+    for i in range(n):
+        for length in range(1, n - i + 1):
+            substring = s[i:i+length]
+            substrings.append(substring)
+            count += 1
+            
+            # Show in bitwise style
+            print(f"   {count:2}. '{substring}' | Start:{i}, Length:{length}")
+    
+    return substrings
+
+
+def format_substrings_nicely(substrings):
+    """Format substrings in a nice grid"""
+    
+    if not substrings:
+        return "No substrings"
+    
+    # Find max length for alignment
+    max_len = max(len(s) for s in substrings)
+    
+    # Calculate grid dimensions
+    total = len(substrings)
+    cols = 5
+    rows = (total + cols - 1) // cols
+    
+    result = []
+    for r in range(rows):
+        row = []
+        for c in range(cols):
+            idx = r + c * rows
+            if idx < total:
+                row.append(f"'{substrings[idx]}'".ljust(max_len + 2))
+        result.append(" ".join(row))
+    
+    return "\n".join(result)
+
+
+def count_substrings(n):
+    """Calculate number of substrings using formula"""
+    return n * (n + 1) // 2
+
+
+def visualize_substring_formation(s):
+    """Visualize how substrings are formed"""
+    
+    n = len(s)
+    
+    print(f"\n🎨 VISUALIZING ALL SUBSTRINGS OF '{s}':")
+    print("=" * 60)
+    
+    # Create a matrix representation
+    print("\nSubstring Matrix:")
+    print("   ", end="")
+    for i in range(n):
+        print(f"  {i} ", end="")
+    print("\n   " + "---" * n)
+    
+    for i in range(n):
+        print(f"{i} | ", end="")
+        for j in range(n):
+            if j >= i:
+                print(f" '{s[i:j+1]}'", end=" ")
+            else:
+                print("    ", end=" ")
+        print()
+    
+    # Show all substrings in order
+    print("\n📋 ALL SUBSTRINGS (by length):")
+    print("-" * 40)
+    
+    for length in range(1, n + 1):
+        substrs = []
+        for i in range(n - length + 1):
+            substrs.append(f"'{s[i:i+length]}'")
+        print(f"Length {length}: {', '.join(substrs)}")
+    
+    print("-" * 40)
+    print(f"Total substrings: {count_substrings(n)}")
+
+
+def main():
+    """Main function"""
+    
+    print("=" * 70)
+    print("           ALL SUBSTRING FINDER")
+    print("=" * 70)
+    print("\nThis program finds ALL SUBSTRINGS of a given string")
+    print("using bitwise operations and bitmasking concepts.")
+    print("\nWhat are substrings?")
+    print("  • Contiguous sequence of characters")
+    print("  • Example: 'abc' → 'a', 'b', 'c', 'ab', 'bc', 'abc'")
+    print("  • Total substrings = n*(n+1)/2")
+    print("-" * 70)
+    
+    while True:
+        try:
+            print("\n" + "-" * 40)
+            print("Choose method:")
+            print("1. Basic substring finder")
+            print("2. Bitmask method (bitwise style)")
+            print("3. Power set approach")
+            print("4. Visual representation")
+            print("5. Test multiple strings")
+            print("6. Exit")
+            
+            choice = input("\nYour choice (1-6): ").strip()
+            
+            if choice == '6':
+                print("\n👋 Thank you for using the program!")
+                break
+            
+            if choice in ['1', '2', '3', '4']:
+                s = input("Enter a string: ").strip()
+                
+                if not s:
+                    print("❌ String cannot be empty!")
+                    continue
+                
+                if choice == '1':
+                    substrings = find_all_substrings_bitwise(s)
+                    print(f"\n✅ Found {len(substrings)} substrings:")
+                    print(format_substrings_nicely(substrings))
+                
+                elif choice == '2':
+                    substrings = find_substrings_bitmask_method(s)
+                    print(f"\n✅ Found {len(substrings)} substrings using bitmask method")
+                
+                elif choice == '3':
+                    substrings = find_all_substrings_power_set(s)
+                    print(f"\n✅ Total: {len(substrings)} substrings")
+                
+                elif choice == '4':
+                    visualize_substring_formation(s)
+            
+            elif choice == '5':
+                test_multiple_strings()
+            
+            else:
+                print("❌ Invalid choice!")
+                
+        except KeyboardInterrupt:
+            print("\n\n👋 Program terminated by user")
+            break
+
+
+def test_multiple_strings():
+    """Test on multiple strings"""
+    
+    print("\n" + "=" * 70)
+    print("TESTING MULTIPLE STRINGS")
+    print("=" * 70)
+    
+    test_strings = [
+        "a",
+        "ab",
+        "abc",
+        "abcd",
+        "hello",
+        "world",
+        "python"
+    ]
+    
+    print("\n{:<10} {:<10} {:<15} {}".format(
+        "String", "Length", "Total Substrings", "Sample Substrings"))
+    print("-" * 70)
+    
+    for s in test_strings:
+        n = len(s)
+        total = count_substrings(n)
+        
+        # Get first few substrings as sample
+        substrings = []
+        for i in range(min(3, n)):
+            for j in range(i, min(i+2, n)):
+                if len(substrings) < 5:
+                    substrings.append(s[i:j+1])
+        
+        sample = ", ".join([f"'{ss}'" for ss in substrings])
+        if total > 5:
+            sample += " ..."
+        
+        print("{:<10} {:<10} {:<15} {}".format(
+            f"'{s}'", n, total, sample))
+    
+    print("\n✅ Test complete!")
+
+
+def bitwise_operations_demo():
+    """Demonstrate bitwise operations used"""
+    
+    print("\n" + "=" * 70)
+    print("BITWISE OPERATIONS DEMONSTRATION")
+    print("=" * 70)
+    print("""
+In this project, we use bitwise concepts to think about substrings:
+
+1. **Bitmasking**: Each position can be represented by a bit
+   Example: For string "abc" (length 3)
+   - Mask 111 means all positions
+   - Mask 110 means first two positions
+   - Mask 011 means last two positions
+
+2. **Setting bits**: Using OR and shift
+   mask |= (1 << position)
+
+3. **Checking bits**: Using AND
+   if mask & (1 << position): bit is set
+
+4. **Contiguous requirement**: Our masks must have consecutive 1's
+   Examples: 111 (valid), 110 (valid), 101 (NOT valid for substring)
+   """)
+
+
+if __name__ == "__main__":
+    bitwise_operations_demo()
+    main()
